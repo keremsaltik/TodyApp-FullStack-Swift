@@ -13,6 +13,6 @@ struct K{
     }
     
     struct Keychain{
-        static let tokenKey = "YOUR_SECRET_KEY"
+        static let tokenKey = "auth_token"
     }
 }
