@@ -17,6 +17,8 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.65.0"),
         
             .package(url: "https://github.com/vapor/jwt.git", from: "5.0.0"),
+        // In-memory database, used only by the tests.
+        .package(url: "https://github.com/vapor/fluent-sqlite-driver.git", from: "4.8.0"),
     ],
     targets: [
         .executableTarget(
@@ -36,6 +38,7 @@ let package = Package(
             dependencies: [
                 .target(name: "todo"),
                 .product(name: "VaporTesting", package: "vapor"),
+                .product(name: "FluentSQLiteDriver", package: "fluent-sqlite-driver"),
             ],
             swiftSettings: swiftSettings
         )
