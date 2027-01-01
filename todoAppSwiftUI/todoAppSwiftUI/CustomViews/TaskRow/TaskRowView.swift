@@ -36,7 +36,8 @@ struct TaskRowView: View {
             Spacer()
         }
         .padding()
-        .background(task.isCompleted ? Color(white: 0.98) : Color.white)
+        .background(task.isCompleted ? Color.primary.opacity(0.02) : Color.clear)
+        .background(Color(.systemBackground))
         .cornerRadius(12)
         .overlay(
             RoundedRectangle(cornerRadius: 12)

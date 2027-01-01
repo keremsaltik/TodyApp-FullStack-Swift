@@ -21,7 +21,7 @@ struct todoAppSwiftUIApp: App {
         WindowGroup {
             ZStack {
                
-                Color.white.ignoresSafeArea()
+                Color(.systemBackground).ignoresSafeArea()
                 
                 if !hasSeenOnboarding {
                     WelcomeView()
