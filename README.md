@@ -26,6 +26,45 @@ Hello! This is **Todyapp**, a complete task management system I built using **Sw
 - **User Sync:** Every task is assigned to a specific user via database relationships.
 - **Modern UX:** Smooth transitions, adaptive UI, and onboarding screens.
 
+### 📁 Project Structure
+- `todo/` – Backend API (Vapor, Fluent, PostgreSQL).
+- `todoAppSwiftUI/` – iOS app (SwiftUI).
+
+### 🔑 Environment Variables
+The backend reads these variables. Never commit their values.
+
+| Name | Required |
+| --- | --- |
+| `JWT_SECRET` | Yes. The app stops with an error if it is missing or empty. |
+| `DATABASE_HOST` | Set it to match your PostgreSQL setup. |
+| `DATABASE_PORT` | No. The standard PostgreSQL port is used if it is not set. |
+| `DATABASE_USERNAME` | Set it to match your PostgreSQL setup. |
+| `DATABASE_PASSWORD` | Set it to match your PostgreSQL setup. |
+| `DATABASE_NAME` | Set it to match your PostgreSQL setup. |
+
+For local development, put them in a file named `.env` inside the `todo/` folder, one `NAME=value` per line. Git ignores this file.
+
+### ▶️ Running the Backend
+You need a Swift 6 toolchain and a running PostgreSQL database.
+
+```bash
+cd todo
+swift build
+swift run todo migrate
+swift run todo serve
+```
+
+`migrate` creates the database tables. Run the commands from the `todo/` folder so that the `.env` file is found.
+
+> `todo/docker-compose.yml` passes `JWT_SECRET` to the containers. Every `docker compose` command that reads this file, including `up db`, stops with an error if `JWT_SECRET` is missing or empty.
+
+The tests need no database and no environment variables. Run them from the `todo/` folder with `swift test`.
+
+### 📱 Running the iOS App
+1. Open `todoAppSwiftUI/todoAppSwiftUI.xcodeproj` in Xcode. The deployment target is iOS 26.2.
+2. In `todoAppSwiftUI/todoAppSwiftUI/Constants/Constants.swift`, replace the `baseURL` placeholder with the address of your running backend.
+3. Build and run the app.
+
 ---
 Built with passion by **Kerem Saltık**.
 
