@@ -66,6 +66,7 @@ struct NewTodoView: View {
                         )
                         
                         if viewModel.isSaveSuccessful {
+                            clearForm()
                             selectedTab = 0
                         }
                     }
@@ -86,6 +87,12 @@ struct NewTodoView: View {
         .navigationTitle("New Todo")
     }
     
+    private func clearForm() {
+        title = ""
+        description = ""
+        startDate = Date()
+        endDate = Date()
+    }
 }
 
 

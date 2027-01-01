@@ -17,6 +17,8 @@ class NewTodoViewModel: ObservableObject {
     private let todoService = TodoService.shared
     
     func createTodo(title: String, description: String, startDate: Date, endDate: Date?) async {
+        isSaveSuccessful = false
+        
         guard !title.isEmpty else {
             self.errorMessage = "Title cannot be empty"
             return

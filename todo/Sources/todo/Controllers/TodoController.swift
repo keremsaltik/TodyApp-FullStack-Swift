@@ -44,6 +44,11 @@ struct TodoController: RouteCollection, Sendable {
             throw Abort(.badRequest, reason: "Title is required")
         }
         
+        // A token can outlive its account, so check that the user still exists.
+        guard try await User.find(userPayload.userID, on: request.db) != nil else {
+            throw Abort(.unauthorized)
+        }
+        
         let todo = Todo(requestContent: requestContent, title: title)
         
         
@@ -94,23 +99,31 @@ struct TodoController: RouteCollection, Sendable {
     
     
     private func getTodo(request: Request) async throws -> TodoResponseContent{
-        let todo: Todo = try await findByID(request: request)
+        let todo = try await findOwnTodo(request: request)
+        return try TodoResponseContent(todo: todo, user: todo.user)
+    }
+    
+    /// Finds the todo only if it belongs to the signed-in user.
+    /// Another user's todo gives the same 404 as a missing one, so its existence is not revealed.
+    private func findOwnTodo(request: Request) async throws -> Todo {
+        let userPayload = try request.auth.require(UserPayload.self)
         
-        let user = try await todo.$user.get(on: request.db)
+        guard let id = request.parameters.get("id", as: UUID.self),
+              let todo = try await Todo.query(on: request.db)
+                .filter(\.$id == id)
+                .filter(\.$user.$id == userPayload.userID)
+                .with(\.$user)
+                .first()
+        else {
+            throw Abort(.notFound)
+        }
         
-        return try TodoResponseContent(todo: todo, user: user)
-        
-        
+        return todo
     }
     
     // MARK: - Update
     private func updateTodo(request: Request) async throws -> TodoResponseContent{
-        let userPayload = try request.auth.require(UserPayload.self)
-        let todo: Todo = try await findByID(request: request)
-        
-        guard todo.$user.id == userPayload.userID else{
-            throw Abort(.forbidden, reason: "You can not view this note")
-        }
+        let todo = try await findOwnTodo(request: request)
         
         let requestContent = try request.content.decode(TodoRequestContent.self)
         
@@ -131,18 +144,7 @@ struct TodoController: RouteCollection, Sendable {
     
     // MARK: - Delete
     private func deleteTodo(request: Request) async throws -> HTTPStatus{
-        
-        let userPayload = try request.auth.require(UserPayload.self)
-        
-        guard let todo = try await Todo.find(request.parameters.get("id"), on: request.db) else {
-                throw Abort(.notFound)
-            }
-        
-        
-        guard todo.$user.id == userPayload.userID else {
-                throw Abort(.forbidden)
-            }
-        
+        let todo = try await findOwnTodo(request: request)
         try await todo.delete(on: request.db)
         return .noContent
     }

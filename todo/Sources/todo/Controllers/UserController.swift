@@ -18,16 +18,6 @@ struct UserController: RouteCollection, Sendable {
             try await createUser(request: request)
         }
         
-        // READ
-        users.get(":id") { request in
-            try await getUser(request: request)
-        }
-        
-        // DELETE
-        users.delete(":id") { request in
-            try await deleteUser(request: request)
-        }
-        
         // LOGIN
         users.post("login") { request in
             try await loginUser(request: request)
@@ -35,8 +25,18 @@ struct UserController: RouteCollection, Sendable {
         
         let protected = users.grouped(UserPayload.authenticator(), UserPayload.guardMiddleware())
         
+        // READ
         protected.get("me") { request in
             try await getMe(request: request)
+        }
+        
+        protected.get(":id") { request in
+            try await getUser(request: request)
+        }
+        
+        // DELETE
+        protected.delete(":id") { request in
+            try await deleteUser(request: request)
         }
     
     }
@@ -77,9 +77,23 @@ struct UserController: RouteCollection, Sendable {
     
     //MARK: - Read
     private func getUser(request: Request) async throws -> UserResponseContent{
-        let user: User = try await findByID(request: request)
+        let user = try await findOwnUser(request: request)
         
         return try UserResponseContent(user: user)!
+    }
+    
+    /// Returns the signed-in user, and only if the id in the path is their own.
+    /// Any other id gives 404, so it does not reveal which accounts exist.
+    private func findOwnUser(request: Request) async throws -> User {
+        let userPayload = try request.auth.require(UserPayload.self)
+        
+        guard request.parameters.get("id", as: UUID.self) == userPayload.userID,
+              let user = try await User.find(userPayload.userID, on: request.db)
+        else {
+            throw Abort(.notFound)
+        }
+        
+        return user
     }
     
     private func getMe(request: Request) async throws -> UserResponseContent {
@@ -97,13 +111,13 @@ struct UserController: RouteCollection, Sendable {
     
     //MARK: - Delete
     private func deleteUser(request: Request) async throws -> HTTPStatus{
-        guard let mail: String = try request.content.get(at: "mail") else{
-            throw Abort(.badRequest, reason: "User cannot found")
-        }
+        let user = try await findOwnUser(request: request)
         
-        try await User.query(on: request.db)
-            .filter(\.$mail =~ mail )
-            .delete()
+        // Todos reference their user, so they are deleted first. If either step fails, neither is saved.
+        try await request.db.transaction { database in
+            try await user.$todo.query(on: database).delete()
+            try await user.delete(on: database)
+        }
         
         return .noContent
     }
@@ -125,7 +139,7 @@ struct UserController: RouteCollection, Sendable {
         let isPasswordCorrect = try request.password.verify(password, created: user.password)
         
         if !isPasswordCorrect {
-                throw Abort(.unauthorized, reason: "Wrong password.")
+                throw Abort(.unauthorized, reason: "Wrong e-mail or password.")
             }
         
         let payload = try UserPayload(userID: user.requireID(), mail: user.mail, exp: .init(value: Date().addingTimeInterval(24 * 60 * 60))) // 24 saat geçerli
