@@ -7,13 +7,20 @@
 
 import SwiftUI
 
+/// The fixed gray is too dim on a black background, so dark mode uses the lighter system color.
+private let settingsTextColor = Color(UIColor { traits in
+    traits.userInterfaceStyle == .dark
+        ? .secondaryLabel
+        : UIColor(red: 108/255, green: 117/255, blue: 125/255, alpha: 1)
+})
+
 struct SettingsView: View {
     @EnvironmentObject var sessionManager: SessionManager
     @State private var showingLogoutAlert = false
 
     
     
-    let secondaryTextColor = Color(red: 108/255, green: 117/255, blue: 125/255)
+    let secondaryTextColor = settingsTextColor
     
     var nameForURL: String {
         (sessionManager.accountDetails?.fullName ?? "User").replacingOccurrences(of: " ", with: "+")
@@ -77,7 +84,7 @@ struct SettingsView: View {
                     SettingsRow(icon: "person", title: "Account")
                     SettingsRow(icon: "pencil.and.outline", title: "Theme")
                     SettingsRow(icon: "app.badge", title: "App Icon")
-                    SettingsRow(icon: " flowchart", title: "Productivity")
+                    SettingsRow(icon: "flowchart", title: "Productivity")
                     
 
                     HStack(spacing: 16) {
@@ -126,7 +133,7 @@ struct SettingsRow: View {
     let icon: String
     let title: String
     var showChevron: Bool = true
-    let secondaryTextColor = Color(red: 108/255, green: 117/255, blue: 125/255)
+    let secondaryTextColor = settingsTextColor
     
     var body: some View {
         HStack(spacing: 16) {
