@@ -1,5 +1,7 @@
 # Todyapp - Full-Stack Swift To-Do Application 🚀
 
+This is an example project made to learn end-to-end development with Swift; it is not a live service.
+
 Hello! This is **Todyapp**, a complete task management system I built using **Swift** for both Backend and Frontend. 
 
 **Design inspiration:** https://www.figma.com/design/UJUFP9MIpkmXmRVXV9ixlB/Todyapp---Todo-list-mobile-app--Community-?node-id=582-5288&t=QJwbU66X3F1yhRxD-0
