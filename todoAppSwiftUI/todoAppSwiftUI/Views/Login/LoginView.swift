@@ -18,7 +18,7 @@ struct LoginView: View {
         VStack() {
             CustomTitle(text: "Welcome Back")
             
-            CustomSubTitle(text: "Your work faster and structured with Todapp")
+            CustomSubTitle(text: "Your work faster and structured with Todyapp")
                 .padding(.vertical, 8)
             
             CustomFormLabel(text: "Email Address")
@@ -29,7 +29,7 @@ struct LoginView: View {
             CustomFormLabel(text: "Password")
                 .padding(.top, 24)
             
-            CustomTextField(placeholder: "Enter your password,", text: $password, isSecure: true)
+            CustomTextField(placeholder: "Enter your password", text: $password, isSecure: true)
             
             if let error = loginViewModel.errorMessage {
                 Text(error)

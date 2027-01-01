@@ -4,6 +4,10 @@ This is an example project made to learn end-to-end development with Swift; it i
 
 Hello! This is **Todyapp**, a complete task management system I built using **Swift** for both Backend and Frontend. 
 
+| Login | Task list | New task | Dark mode |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/login.png" alt="Login screen with email and password fields" width="180"> | <img src="docs/screenshots/task-list.png" alt="Task list for today with four tasks, one of them completed" width="180"> | <img src="docs/screenshots/new-task.png" alt="New task form with a title, a description, and start and end dates" width="180"> | <img src="docs/screenshots/task-list-dark.png" alt="The same task list in dark mode" width="180"> |
+
 **Design inspiration:** https://www.figma.com/design/UJUFP9MIpkmXmRVXV9ixlB/Todyapp---Todo-list-mobile-app--Community-?node-id=582-5288&t=QJwbU66X3F1yhRxD-0
 
 ### 🛠 Technologies Used

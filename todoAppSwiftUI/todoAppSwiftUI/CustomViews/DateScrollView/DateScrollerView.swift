@@ -27,7 +27,7 @@ struct DateScrollerView: View {
                             .font(.system(size: 18, weight: .bold))
                     }
                     .frame(width: 45, height: 70)
-                    .background(isSameDay(day1: day, day2: selectedDate) ? brandColor : Color.white)
+                    .background(isSameDay(day1: day, day2: selectedDate) ? brandColor : Color(.systemBackground))
                     .foregroundColor(isSameDay(day1: day, day2: selectedDate) ? .white : .gray)
                     .cornerRadius(12)
                     .onTapGesture {
