@@ -93,7 +93,7 @@ struct AccessControlTests {
                 let missing = try await send(method, "todos/\(UUID())", app, token: me.token, body: body)
                 #expect(foreign.status == .notFound)
                 #expect(foreign.status == missing.status)
-                #expect(foreign.body.string == missing.body.string)
+                #expect(try json(foreign) == json(missing))
             }
 
             let list = try await send(.GET, "todos", app, token: me.token)
@@ -138,7 +138,7 @@ struct AccessControlTests {
 
             #expect(wrong.status == .unauthorized)
             #expect(unknown.status == .unauthorized)
-            #expect(wrong.body.string == unknown.body.string)
+            #expect(try json(wrong) == json(unknown))
         }
     }
 
@@ -184,6 +184,11 @@ struct AccessControlTests {
         return try await app.testing().sendRequest(method, path, headers: headers) { request in
             if let body { try request.content.encode(body) }
         }
+    }
+
+    /// The whole decoded body, so every field is compared but the order of the keys does not matter.
+    private func json(_ response: TestingHTTPResponse) throws -> NSDictionary {
+        try #require(try JSONSerialization.jsonObject(with: Data(response.body.string.utf8)) as? NSDictionary)
     }
 
     private func signUp(_ name: String, _ app: Application) async throws -> Account {
