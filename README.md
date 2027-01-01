@@ -54,7 +54,9 @@ swift run todo serve
 
 `migrate` creates the database tables. Run the commands from the `todo/` folder so that the `.env` file is found.
 
-> `todo/docker-compose.yml` does not pass `JWT_SECRET` to the containers yet, so the `app`, `migrate` and `revert` services will stop with an error until it is added.
+> `todo/docker-compose.yml` passes `JWT_SECRET` to the containers. Every `docker compose` command that reads this file, including `up db`, stops with an error if `JWT_SECRET` is missing or empty.
+
+The tests need no database and no environment variables. Run them from the `todo/` folder with `swift test`.
 
 ### 📱 Running the iOS App
 1. Open `todoAppSwiftUI/todoAppSwiftUI.xcodeproj` in Xcode. The deployment target is iOS 26.2.

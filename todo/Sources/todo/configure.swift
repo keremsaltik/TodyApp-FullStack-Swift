@@ -23,11 +23,7 @@ public func configure(_ app: Application) async throws {
 
     
     // JWT signing key. There is deliberately no default: the app must not start without it.
-    guard let jwtSecret = Environment.get("JWT_SECRET"),
-          !jwtSecret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    else {
-        throw ConfigurationError.missingEnvironmentVariable("JWT_SECRET")
-    }
+    let jwtSecret = try requireValue(Environment.get("JWT_SECRET"), for: "JWT_SECRET")
     await app.jwt.keys.add(hmac: HMACKey(from: jwtSecret), digestAlgorithm: .sha256)
     
     app.migrations.add(CreateUser())
@@ -37,6 +33,14 @@ public func configure(_ app: Application) async throws {
 
     // register routes
     try routes(app)
+}
+
+/// Returns the value, or throws if the environment variable is missing or blank.
+func requireValue(_ value: String?, for name: String) throws -> String {
+    guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        throw ConfigurationError.missingEnvironmentVariable(name)
+    }
+    return value
 }
 
 enum ConfigurationError: LocalizedError, CustomStringConvertible {
