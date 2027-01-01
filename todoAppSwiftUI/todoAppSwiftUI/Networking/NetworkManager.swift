@@ -31,9 +31,7 @@ class NetworkManager{
         
         let (data, response) = try await session.data(for: request)
         
-        guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else{
-            throw URLError(.badServerResponse)
-        }
+        try validate(response)
         
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -41,6 +39,15 @@ class NetworkManager{
         
     }
     
+    private func validate(_ response: URLResponse) throws {
+        guard let httpResponse = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        
+        switch httpResponse.statusCode {
+        case 200...299: return
+        case 401: throw APIError.unauthorized
+        default: throw URLError(.badServerResponse)
+        }
+    }
     
     func requestNoContent(_ endpoint: APIEndpoint) async throws{
         guard let url = URL(string: K.API.baseURL + endpoint.path) else{
@@ -55,9 +62,7 @@ class NetworkManager{
         
         let (_, response) = try await session.data(for: request)
         
-        guard let httpResponse = response as? HTTPURLResponse, (200...299).contains(httpResponse.statusCode) else{
-            throw URLError(.badServerResponse)
-        }
+        try validate(response)
     }
     
 }

@@ -39,6 +39,7 @@ struct DateScrollerView: View {
             }
             .padding(.horizontal, 24)
         }
+        .defaultScrollAnchor(.center) // Today is the middle day, so it is visible at the start.
     }
     
     func isSameDay(day1: Date, day2: Date) -> Bool {

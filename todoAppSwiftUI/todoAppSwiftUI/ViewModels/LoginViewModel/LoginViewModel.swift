@@ -35,9 +35,20 @@ class LoginViewModel: ObservableObject {
                 isLoading = false
             }catch{
                 isLoading = false
-                self.errorMessage = error.localizedDescription
+                self.errorMessage = message(for: error)
                 print("Login hatası: \(error)")
             }
+        }
+    }
+    
+    private func message(for error: Error) -> String {
+        switch error {
+        case APIError.unauthorized:
+            return "Incorrect email or password."
+        case let error as URLError where error.code != .badServerResponse:
+            return "Can't reach the server. Check your connection and try again."
+        default:
+            return "Something went wrong. Please try again."
         }
     }
 }
