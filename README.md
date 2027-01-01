@@ -67,6 +67,13 @@ The tests need no database and no environment variables. Run them from the `todo
 2. In `todoAppSwiftUI/todoAppSwiftUI/Constants/Constants.swift`, replace the `baseURL` placeholder with the address of your running backend.
 3. Build and run the app.
 
+### ⚠️ Known Limitations
+- The server does not check password length; only the app does.
+- There is no limit on login attempts.
+- The daily list shows only the first 10 tasks.
+- The register screen can show technical error messages.
+- If the server can't be reached when the app starts, the user is signed out.
+
 ---
 Built with passion by **Kerem Saltık**.
 
